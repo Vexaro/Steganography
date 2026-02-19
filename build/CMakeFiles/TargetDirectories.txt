@@ -1,0 +1,3 @@
+/home/yura/programming/steganography_app/build/CMakeFiles/SteganographyApp.dir
+/home/yura/programming/steganography_app/build/CMakeFiles/edit_cache.dir
+/home/yura/programming/steganography_app/build/CMakeFiles/rebuild_cache.dir
