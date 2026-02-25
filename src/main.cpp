@@ -7,7 +7,7 @@ const char* app_name = "SteganographyApp";
 int main() {
 
     GLFWwindow* window;
-    if(!initUi(window,app_name)) return 1;
+    if(!InitUi(window,app_name)) return 1;
 
     // Головний цикл
     while (!glfwWindowShouldClose(window)) {
@@ -16,7 +16,7 @@ int main() {
 
     }  
 
-    closeUI(window);
+    CloseUI(window);
 
     return 0;
 }

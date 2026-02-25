@@ -6,8 +6,10 @@
 #include "imgui_impl_opengl3.h"
 #include <GLFW/glfw3.h> 
 
-bool initUi(GLFWwindow*& window, const char* app_name);
+
+
+bool InitUi(GLFWwindow*& window, const char* app_name);
 bool UIUpdate(GLFWwindow* window);
-bool closeUI(GLFWwindow* window);
+bool CloseUI(GLFWwindow* window);
 
 #endif

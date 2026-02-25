@@ -1,8 +1,22 @@
 #include "ui.h"
 
-bool setWindow (GLFWwindow* window);
+ImVec4 const background = ImVec4(0.9725, 0.9804, 0.9882, 1.0);
+ImVec4 const active_button = ImVec4(0.25f, 0.75f, 0.25f, 1.0f); 
+ImVec4 const hover_button = ImVec4(0.35f, 0.85f, 0.35f, 1.0f);
+ImVec4 const inactive_button = ImVec4(0.796f, 0.835f, 0.882f, 1.0f);
 
-bool initUi(GLFWwindow*& window, const char* app_name) {
+int const sidebar_width = 300;
+int const mode_switcher_height = 48;
+int const mode_switcher_spacing = 8;
+
+
+char rsa_key[1024] = "-----BEGIN PUBLIC KEY-----\n...";
+int mode = 0; // 0 - Encode, 1 - Decode
+
+bool SetWindow (GLFWwindow* window);
+void DrawSidebar(void);
+
+bool InitUi(GLFWwindow*& window, const char* app_name) {
     // 1. Ініціалізація GLFW
     if (!glfwInit()) return false;
     // Налаштування версії OpenGL (3.3 Core)
@@ -20,7 +34,13 @@ bool initUi(GLFWwindow*& window, const char* app_name) {
     IMGUI_CHECKVERSION();
     ImGui::CreateContext();
     ImGuiIO& io = ImGui::GetIO(); (void)io;
-    ImGui::StyleColorsDark(); // Темна тема
+    ImGui::StyleColorsLight(); // Темна тема
+
+    ImGuiStyle& style = ImGui::GetStyle();
+    style.Colors[ImGuiCol_ButtonHovered] = hover_button ;
+    style.FrameRounding = 6.0f;        // Закруглені кути кнопок і полів
+    
+
 
     // Налаштування шрифтів
     const char* font_path = "./res/fonts/SNPro-Regular.ttf";
@@ -50,7 +70,7 @@ bool UIUpdate(GLFWwindow* window) {
         ImGui::NewFrame();
         
         // Побудова інтерфейсу
-        if(!setWindow(window)) return false;
+        if(!SetWindow(window)) return false;
 
         // Рендеринг
         ImGui::Render();
@@ -65,7 +85,7 @@ bool UIUpdate(GLFWwindow* window) {
         return true;
 }
 
-bool closeUI(GLFWwindow* window) {
+bool CloseUI(GLFWwindow* window) {
     ImGui_ImplOpenGL3_Shutdown();
     ImGui_ImplGlfw_Shutdown();
     ImGui::DestroyContext();
@@ -74,7 +94,7 @@ bool closeUI(GLFWwindow* window) {
     return true;
 }
 
-bool setWindow (GLFWwindow* window) {
+bool SetWindow (GLFWwindow* window) {
     //Отримуємо розмір вікна GLFW
     int width, height;
     glfwGetWindowSize(window, &width, &height);
@@ -89,13 +109,56 @@ bool setWindow (GLFWwindow* window) {
                                     ImGuiWindowFlags_NoMove | 
                                     ImGuiWindowFlags_NoCollapse;
 
-    // 4. Створюємо вікно
+    
+    //Створюємо вікно
+    ImGui::PushStyleColor(ImGuiCol_WindowBg, background);
     ImGui::Begin("MainView", NULL, window_flags);
+    ImGui::PopStyleColor();
+    
+    DrawSidebar();
+    
 
-    ImGui::Text("Це корінне вікно!");
-
-    if (ImGui::Button("Вихід")) return false;
     ImGui::End();
-
     return true;
+}
+
+void DrawSidebar() {
+    ImGui::BeginChild("Sidebar", ImVec2(sidebar_width, 0), true);
+
+    ImGui::SeparatorText("MODE");
+
+    // 1. Створюємо "білий квадратик" (контейнер для кнопок)
+    ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(1.0f, 1.0f, 1.0f, 1.0f)); 
+    ImGui::PushStyleVar(ImGuiStyleVar_ChildRounding, 8.0f);
+    ImGui::BeginChild("ModeSwitcher", ImVec2(-mode_switcher_spacing, mode_switcher_height), true, ImGuiWindowFlags_NoScrollbar);
+    ImGui::SetCursorPos(ImVec2(mode_switcher_spacing, mode_switcher_spacing)); 
+    
+
+    ImGui::PushStyleColor(ImGuiCol_Button, mode == 0 ? active_button: inactive_button);
+    ImGui::PushStyleColor(ImGuiCol_Text, mode == 0? ImVec4(1,1,1,1) : ImVec4(0.2f, 0.2f, 0.2f, 1.0f));
+    if (ImGui::Button("Encode", ImVec2((sidebar_width - (mode_switcher_spacing * 6))/2, mode_switcher_height - mode_switcher_spacing*2))){
+        mode = 0;
+    }
+    ImGui::PopStyleColor();
+    ImGui::PopStyleColor();
+    ImGui::SameLine();
+
+    ImGui::PushStyleColor(ImGuiCol_Button, mode == 1 ? active_button: inactive_button);
+    ImGui::PushStyleColor(ImGuiCol_Text, mode == 1? ImVec4(1,1,1,1) : ImVec4(0.2f, 0.2f, 0.2f, 1.0f));
+    if (ImGui::Button("Decode", ImVec2((sidebar_width - (mode_switcher_spacing * 6))/2, mode_switcher_height - mode_switcher_spacing*2))) {
+        mode = 1;
+    }
+    ImGui::PopStyleColor();
+    ImGui::PopStyleColor();
+    
+    ImGui::EndChild();
+    ImGui::PopStyleVar();
+    ImGui::PopStyleColor();
+
+    // --- Решта елементів сайдбару ---
+    ImGui::Dummy(ImVec2(0, 20));
+    // ... RSA Key, Secret Data тощо ...
+
+    ImGui::EndChild();
+    ImGui::SameLine();
 }
